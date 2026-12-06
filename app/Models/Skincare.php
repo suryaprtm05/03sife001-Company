@@ -2,19 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Skincare extends Model
 {
-    use HasFactory;
-
-    protected $fillable = [
-        'nama_produk',
-        'merek',
-        'kategori',
-        'harga',
-        'deskripsi',
-        'gambar',
-    ];
+    protected $fillable = ['nama_produk', 'kategori', 'harga', 'deskripsi', 'gambar'];
 }

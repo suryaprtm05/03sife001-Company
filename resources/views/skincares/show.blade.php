@@ -1,45 +1,32 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="my-4">
-    <!-- Tombol Kembali ke Katalog -->
-    <a href="{{ route('products') }}" class="btn btn-secondary mb-4" style="background-color: #6c757d; color: #fff;">
-        &larr; Kembali ke Katalog
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 36px; margin-top: 36px; box-shadow: 0 10px 30px rgba(2, 132, 199, 0.06);">
+    <a href="{{ route('products') }}" style="display: inline-block; margin-bottom: 24px; color: #0284c7; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
+        ← Kembali ke Katalog Produk
     </a>
 
-    <!-- Card Detail Produk -->
-    <div class="p-4" style="background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
-        <div class="row align-items-center">
-            <!-- Gambar Produk -->
-            <div class="col-md-6 text-center">
-                <img src="{{ asset($skincare->gambar) }}" alt="{{ $skincare->nama_produk }}" class="img-fluid rounded-3" style="max-height: 400px; width: 100%; object-fit: cover; border-radius: 12px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 36px; align-items: center;">
+        <div style="background: #f8fafc; border-radius: 14px; overflow: hidden; text-align: center;">
+            @if($skincare->gambar)
+                <img src="{{ str_starts_with($skincare->gambar, 'images/') ? asset($skincare->gambar) : asset('storage/' . $skincare->gambar) }}" alt="{{ $skincare->nama_produk }}" style="width: 100%; max-height: 380px; object-fit: cover; display: block;">
+            @else
+                <div style="padding: 80px 20px; color: #0284c7; font-weight: 700;">No Image Available</div>
+            @endif
+        </div>
+
+        <div>
+            <span style="display: inline-block; background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd; padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; margin-bottom: 12px;">
+                {{ $skincare->kategori }}
+            </span>
+            <h1 style="font-size: 2rem; font-weight: 800; color: #222; margin-bottom: 10px;">{{ $skincare->nama_produk }}</h1>
+            <div style="font-size: 1.5rem; font-weight: 800; color: #0284c7; margin-bottom: 20px;">
+                Rp {{ number_format($skincare->harga, 0, ',', '.') }}
             </div>
-
-            <!-- Informasi Produk -->
-            <div class="col-md-6">
-                <div class="mb-3 mt-3 mt-md-0">
-                    <span class="badge bg-primary" style="font-size: 0.85rem; padding: 6px 14px;">{{ $skincare->kategori }}</span>
-                    <span class="badge bg-secondary" style="font-size: 0.85rem; padding: 6px 14px;">{{ $skincare->merek }}</span>
-                </div>
-
-                <h2 class="fw-bold text-dark mb-2" style="font-size: 2rem;">{{ $skincare->nama_produk }}</h2>
-
-                <div class="my-3">
-                    <span class="text-muted small d-block">Harga Produk:</span>
-                    <span class="text-success fw-bold" style="font-size: 1.8rem; color: #198754;">Rp {{ number_format($skincare->harga, 0, ',', '.') }}</span>
-                </div>
-
-                <hr style="border-top: 1px solid #e9ecef; margin: 20px 0;">
-
-                <div class="mb-4">
-                    <h5 class="fw-bold text-dark mb-2">Deskripsi Produk:</h5>
-                    <p class="text-muted" style="line-height: 1.8; font-size: 1rem;">{{ $skincare->deskripsi }}</p>
-                </div>
-
-                <a href="{{ route('products') }}" class="btn btn-primary btn-lg" style="width: 100%; display: block;">
-                    Kembali ke Katalog Produk
-                </a>
-            </div>
+            <p style="color: #555; font-size: 0.98rem; line-height: 1.75; white-space: pre-line; margin-bottom: 28px;">
+                {{ $skincare->deskripsi }}
+            </p>
+            <a href="{{ route('contact') }}" class="btn-pink">Hubungi Kami untuk Pemesanan</a>
         </div>
     </div>
 </div>
