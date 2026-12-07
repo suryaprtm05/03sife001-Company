@@ -1,50 +1,24 @@
 @extends('layouts.app')
 
 @section('content')
-@php
-    $resolveImageUrl = function (?string $path, ?string $fallback = null): ?string {
-        if (!$path) {
-            return $fallback;
-        }
-
-        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-            return $path;
-        }
-
-        $cleanPath = ltrim($path, '/');
-
-       if (
-    str_starts_with($cleanPath, 'images/') ||
-    str_starts_with($cleanPath, 'skincares/') ||
-    str_starts_with($cleanPath, 'storage/')
-) {
-    return asset($cleanPath);
+<style>
+    /* 1. HERO BANNER ALA COSMETOPIA */
+    .hero-banner {
+    background: linear-gradient(120deg, #0369a1 0%, #0284c7 55%, #38bdf8 100%);
+    border-radius: 16px;
+    padding: 60px 6%;
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: center;
+    gap: 30px;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(2, 132, 199, 0.22);
 }
 
-        return asset('images/' . $cleanPath);
-    };
-
-    $heroProduct = (isset($skincares) && $skincares->count() > 0) ? $skincares->first() : null;
-    $heroImageUrl = $heroProduct ? $resolveImageUrl($heroProduct->gambar, asset('images/FotoProduk1.jpg')) : null;
-@endphp
-
-<style>
-    /* 1. HERO BANNER */
-    .hero-banner {
-        background: linear-gradient(120deg, #0369a1 0%, #0284c7 55%, #38bdf8 100%);
-        border-radius: 16px;
-        padding: 60px 6%;
-        margin-top: 24px;
-        display: grid;
-        grid-template-columns: 1.2fr 0.8fr;
-        align-items: center;
-        gap: 30px;
-        color: #ffffff;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 15px 35px rgba(2, 132, 199, 0.22);
-    }
-
+    /* Hiasan kelopak/lingkaran halus di background */
     .hero-banner::before {
         content: "";
         position: absolute;
@@ -111,7 +85,7 @@
         background: #fff;
     }
 
-    /* 2. SECTION OUR PRODUCTS ARE */
+    /* 2. SECTION OUR PRODUCTS ARE (2 KOLOM SEPERTI GAMBAR) */
     .products-showcase-section {
         margin-top: 70px;
         display: grid;
@@ -192,7 +166,7 @@
         color: #0284c7;
     }
 
-    /* Banner Kanan Vertikal */
+    /* Banner Kanan Vertikal Ala "Pink Cosmetics" */
     .vertical-promo-card {
         background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
         border-radius: 18px;
@@ -223,23 +197,23 @@
     }
 
     .promo-bottle-illustration {
-        width: 150px;
-        height: 210px;
-        background: linear-gradient(135deg, #0284c7, #38bdf8);
-        border-radius: 28px 28px 12px 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-family: Georgia, serif;
-        font-weight: 700;
-        letter-spacing: 2px;
-        writing-mode: vertical-rl;
-        text-orientation: mixed;
-        box-shadow: 0 15px 30px rgba(2, 132, 199, 0.25);
-        margin: 15px 0 25px 0;
-        border: 3px solid rgba(255,255,255,0.6);
-    }
+    width: 150px;
+    height: 210px;
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    border-radius: 28px 28px 12px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-family: Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    box-shadow: 0 15px 30px rgba(2, 132, 199, 0.25);
+    margin: 15px 0 25px 0;
+    border: 3px solid rgba(255,255,255,0.6);
+}
 
     /* 3. SECTION ARTIKEL TERBARU */
     .articles-section {
@@ -343,7 +317,7 @@
     }
 </style>
 
-<!-- 1. HERO BANNER -->
+<!-- 1. HERO BANNER PINK -->
 <section class="hero-banner">
     <div class="hero-content">
         <div class="hero-subtitle">TODAY'S BEST DEAL</div>
@@ -356,9 +330,10 @@
 
     <div class="hero-visual">
         <div class="hero-showcase-card">
-            @if($heroProduct && $heroImageUrl)
-                <img src="{{ $heroImageUrl }}" alt="{{ $heroProduct->nama_produk ?? 'Featured Skincare' }}">
-                <div style="font-weight: 700; font-size: 1rem;">{{ $heroProduct->nama_produk ?? 'GlowSkin' }}</div>
+            @if(isset($skincares) && $skincares->count() > 0 && $skincares->first()->gambar)
+                @php $firstImg = $skincares->first()->gambar; @endphp
+                <img src="{{ str_starts_with($firstImg, 'images/') ? asset($firstImg) : asset('storage/' . $firstImg) }}" alt="Featured Skincare">
+                <div style="font-weight: 700; font-size: 1rem;">{{ $skincares->first()->nama_produk }}</div>
                 <div style="font-size: 0.85rem; opacity: 0.9;">Best Seller Formula</div>
             @else
                 <div style="height: 200px; display: flex; align-items: center; justify-content: center; font-family: Georgia, serif; font-size: 1.5rem; font-weight: 700;">
@@ -381,11 +356,12 @@
         @if(isset($skincares) && $skincares->count() > 0)
             <div class="mini-product-grid">
                 @foreach($skincares as $item)
-                @php
-                    $productImg = $resolveImageUrl($item->gambar, "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150' fill='%23fce4ec'%3E%3Crect width='200' height='150'/%3E%3C/svg%3E");
-                @endphp
                 <a href="{{ route('products.show', $item->id) }}" class="mini-product-card">
-                    <img src="{{ $productImg }}" alt="{{ $item->nama_produk }}">
+                    @if($item->gambar)
+                        <img src="{{ str_starts_with($item->gambar, 'images/') ? asset($item->gambar) : asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_produk }}">
+                    @else
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150' fill='%23fce4ec'%3E%3Crect width='200' height='150'/%3E%3C/svg%3E" alt="No Image">
+                    @endif
                     <div class="mini-product-info">
                         <h4>{{ Str::limit($item->nama_produk, 22) }}</h4>
                         <span>Rp {{ number_format($item->harga, 0, ',', '.') }}</span>
@@ -421,13 +397,10 @@
     @if(isset($articles) && $articles->count() > 0)
         <div class="articles-grid">
             @foreach($articles as $article)
-            @php
-                $articleImg = $resolveImageUrl($article->image);
-            @endphp
             <article class="article-card">
-                @if($articleImg)
+                @if($article->image)
                     <a href="{{ route('articles.show', $article->id) }}">
-                        <img src="{{ $articleImg }}" alt="{{ $article->title }}">
+                        <img src="{{ asset('storage/' . $article->image) }}" alt="{{ $article->title }}">
                     </a>
                 @endif
                 <div class="article-body">
@@ -458,11 +431,8 @@
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
         @foreach($galleries as $item)
-        @php
-            $galleryImg = $resolveImageUrl($item->image, asset('images/FotoLab.jpg'));
-        @endphp
         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.06);">
-            <img src="{{ $galleryImg }}" alt="{{ $item->title }}" style="width: 100%; height: 200px; object-fit: cover;">
+            <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->title }}" style="width: 100%; height: 200px; object-fit: cover;">
             <div style="padding: 16px;">
                 <span style="display: inline-block; background: #f0f9ff; color: #0284c7; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-bottom: 6px;">{{ $item->category ?? 'Galeri' }}</span>
                 <h3 style="font-size: 1.05rem; font-weight: 700; color: #1e293b; margin-bottom: 4px;">{{ $item->title }}</h3>

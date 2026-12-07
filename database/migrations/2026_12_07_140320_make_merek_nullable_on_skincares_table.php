@@ -6,17 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::table('skincares', function (Blueprint $table) {
-            $table->string('merek')->nullable()->change();
+            //
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::table('skincares', function (Blueprint $table) {
-            $table->string('merek')->nullable(false)->change();
+            //
         });
     }
 };
