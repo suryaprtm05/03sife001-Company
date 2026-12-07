@@ -57,14 +57,25 @@ class AdminSkincareController extends Controller
     ]);
 
     if ($request->hasFile('gambar')) {
-        if ($skincare->gambar && \Illuminate\Support\Facades\Storage::disk('public')->exists($skincare->gambar)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($skincare->gambar);
+    if ($skincare->gambar) {
+        $oldClean = ltrim($skincare->gambar, '/');
+        if (str_starts_with($oldClean, 'skincares/') || str_starts_with($oldClean, 'images/')) {
+            $oldPublicFile = public_path($oldClean);
+            if (file_exists($oldPublicFile)) {
+                @unlink($oldPublicFile);
+            }
+        } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($oldClean)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($oldClean);
         }
-        $data['gambar'] = $request->file('gambar')->store('skincares', 'public');
-    } else {
-        // Pertahankan gambar lama jika tidak ada file baru yang diupload
-        $data['gambar'] = $skincare->gambar;
     }
+
+    $file = $request->file('gambar');
+    $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+    $file->move(public_path('skincares'), $filename);
+    $data['gambar'] = 'skincares/' . $filename;
+} else {
+    $data['gambar'] = $skincare->gambar;
+}
 
     $skincare->update($data);
 

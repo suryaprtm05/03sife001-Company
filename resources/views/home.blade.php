@@ -13,9 +13,13 @@
 
         $cleanPath = ltrim($path, '/');
 
-        if (str_starts_with($cleanPath, 'images/') || str_starts_with($cleanPath, 'storage/')) {
-            return asset($cleanPath);
-        }
+       if (
+    str_starts_with($cleanPath, 'images/') ||
+    str_starts_with($cleanPath, 'skincares/') ||
+    str_starts_with($cleanPath, 'storage/')
+) {
+    return asset($cleanPath);
+}
 
         return asset('images/' . $cleanPath);
     };
