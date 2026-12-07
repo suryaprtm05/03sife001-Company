@@ -1,6 +1,36 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $resolveProductImage = function (?string $path): string {
+        $fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220' fill='%23fce4ec'%3E%3Crect width='300' height='220'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23eb3b8c' font-family='sans-serif' font-size='16'%3ENo Image%3C/text%3E%3C/svg%3E";
+
+        if (!$path) {
+            return $fallbackSvg;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        $cleanPath = ltrim($path, '/');
+
+        if (
+            str_starts_with($cleanPath, 'images/') ||
+            str_starts_with($cleanPath, 'skincares/') ||
+            str_starts_with($cleanPath, 'storage/')
+        ) {
+            return asset($cleanPath);
+        }
+
+        return asset('images/' . $cleanPath);
+    };
+
+    // Membagi koleksi produk menjadi kelompok berisi maksimal 6 produk per slide
+    $slides = $skincares->chunk(6);
+    $totalSlides = $slides->count();
+@endphp
+
 <style>
     .catalog-header {
         display: flex;
@@ -209,12 +239,6 @@
     }
 </style>
 
-@php
-    // Membagi koleksi produk menjadi kelompok berisi maksimal 6 produk per slide
-    $slides = $skincares->chunk(6);
-    $totalSlides = $slides->count();
-@endphp
-
 <div class="catalog-header">
     <div>
         <div class="catalog-tag">GLOWSKIN COLLECTION</div>
@@ -234,14 +258,13 @@
         <div class="product-slide {{ $slideIndex === 0 ? 'active' : '' }}" data-slide="{{ $slideIndex + 1 }}">
             <div class="products-grid-6">
                 @foreach($chunk as $item)
+                @php
+                    $productImageUrl = $resolveProductImage($item->gambar);
+                @endphp
                 <div class="product-card-beauty">
                     <div class="product-img-wrapper">
                         <span class="category-pill">{{ $item->kategori }}</span>
-                        @if($item->gambar)
-                            <img src="{{ str_starts_with($item->gambar, 'images/') ? asset($item->gambar) : asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_produk }}">
-                        @else
-                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220' fill='%23fce4ec'%3E%3Crect width='300' height='220'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23eb3b8c' font-family='sans-serif' font-size='16'%3ENo Image%3C/text%3E%3C/svg%3E" alt="No Image">
-                        @endif
+                        <img src="{{ $productImageUrl }}" alt="{{ $item->nama_produk }}">
                     </div>
 
                     <div class="product-card-body">
